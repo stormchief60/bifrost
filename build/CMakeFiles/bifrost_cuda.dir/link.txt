@@ -1,1 +1,0 @@
-/opt/rocm-6.4.1/lib/llvm/bin/clang++ -fPIC -O3 -DNDEBUG --offload-arch=gfx1201 -fvisibility=default -shared  -o bifrost_cuda.cpython-312-x86_64-linux-gnu.so CMakeFiles/bifrost_cuda.dir/src/bindings/bindings.cpp.o  libbifrost_kernels.a /opt/rocm-6.4.1/lib/libamdhip64.so.6.4.60401 /opt/rocm/lib/libamdhip64.so.6.4.60401 -lgcc -lgcc 

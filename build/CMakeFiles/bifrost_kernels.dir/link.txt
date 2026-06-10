@@ -1,2 +1,0 @@
-/usr/bin/ar qc libbifrost_kernels.a CMakeFiles/bifrost_kernels.dir/src/kernels/matmul.hip.o CMakeFiles/bifrost_kernels.dir/src/kernels/attention.hip.o CMakeFiles/bifrost_kernels.dir/src/kernels/normalization.hip.o CMakeFiles/bifrost_kernels.dir/src/kernels/activations.hip.o CMakeFiles/bifrost_kernels.dir/src/kernels/optimizer.hip.o
-/usr/bin/ranlib libbifrost_kernels.a

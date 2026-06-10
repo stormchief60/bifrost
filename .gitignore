@@ -1,0 +1,7 @@
+build/
+__pycache__/
+*.pyc
+*.so
+*.o
+*.a
+bifrost/bifrost_cuda*.so
