@@ -21,6 +21,7 @@ set(KERNEL_SOURCES
     src/kernels/normalization.hip
     src/kernels/activations.hip
     src/kernels/optimizer.hip
+    src/kernels/elementwise.hip
 )
 
 set_source_files_properties(${KERNEL_SOURCES} PROPERTIES LANGUAGE HIP)

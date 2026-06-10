@@ -1,52 +1,21 @@
-"""
-Bifrost — AMD gfx1201 (RX 9070 XT / RDNA 4) GPU compute library.
+"""Bifrost — AMD gfx1201 (RX 9070 XT / RDNA 4) GPU compute library."""
 
-A lightweight alternative to PyTorch's ROCm backend for users whose
-GPU isn't yet fully supported. Provides GPU-accelerated ops for
-transformer training and inference via hand-tuned HIP kernels.
-
-GitHub: https://github.com/abyssalpoato/bifrost
-"""
-
-import os
-import sys
-
-# Try to load the compiled HIP extension
 try:
     from .bifrost_cuda import (
-        matmul,
-        attention,
-        rmsnorm,
-        swiglu,
-        softmax,
-        cross_entropy,
-        adamw_step,
-        device_name,
+        matmul, softmax, rmsnorm, cross_entropy, device_name,
+        ptr_matmul, ptr_attention, ptr_rmsnorm, ptr_rmsnorm_backward,
+        ptr_swiglu, ptr_silu_backward, ptr_softmax,
+        ptr_cross_entropy, ptr_cross_entropy_backward,
+        ptr_adamw, ptr_add, ptr_add_inplace, ptr_zero,
+        ptr_embedding_forward, ptr_embedding_backward,
+        ptr_rope,
+        gpu_malloc, gpu_free, gpu_sync,
     )
     GPU_AVAILABLE = True
     print(f"[Bifrost] GPU: {device_name()}")
-except ImportError:
+except ImportError as e:
     GPU_AVAILABLE = False
-    print("[Bifrost] WARNING: compiled extension not found — run: python setup.py build_ext")
-    print("[Bifrost] Falling back to numpy CPU ops")
-    from .cpu_fallback import (
-        matmul,
-        attention,
-        rmsnorm,
-        swiglu,
-        softmax,
-        cross_entropy,
-        adamw_step,
-    )
+    print(f"[Bifrost] WARNING: compiled extension not found ({e})")
+    print("[Bifrost] Run: cd /home/abyssalpoato/bifrost && cmake --build build -j$(nproc)")
 
-from .autograd import Tensor, no_grad
-from .nn import Linear, RMSNorm, Embedding, SwiGLU, CausalAttention
-from .optim import AdamW
-
-__version__ = "0.1.0"
-__all__ = [
-    "Tensor", "no_grad",
-    "Linear", "RMSNorm", "Embedding", "SwiGLU", "CausalAttention",
-    "AdamW",
-    "GPU_AVAILABLE",
-]
+__version__ = "0.2.0"

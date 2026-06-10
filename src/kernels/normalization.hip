@@ -98,3 +98,44 @@ extern "C" void bifrost_rmsnorm_backward(
                        x, weight, grad_out, grad_x, grad_weight_partial, N, D, eps);
     BIFROST_CHECK(hipGetLastError());
 }
+
+// RoPE: out[b,h,t,d] = x[b,h,t,d]*cos[t+start,d] + rot_sign*x_other*sin[t+start,d]*sin_sign
+// Forward: sin_sign=+1.0  Backward: sin_sign=-1.0 (transpose of rotation matrix)
+__global__ void rope_kernel(
+    const float* __restrict__ x,
+          float* __restrict__ out,
+    const float* __restrict__ cos_table,
+    const float* __restrict__ sin_table,
+    int BH, int T, int D, int start_pos, float sin_sign
+) {
+    int total = BH * T * D;
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= total) return;
+
+    int d = idx % D;
+    int t = (idx / D) % T;
+
+    int cos_idx = (t + start_pos) * D + d;
+    float c = cos_table[cos_idx];
+    float s = sin_table[cos_idx] * sin_sign;
+
+    int base = idx - d;
+    int d_other = (d < D / 2) ? (d + D / 2) : (d - D / 2);
+    float rot_sign = (d < D / 2) ? -1.0f : 1.0f;
+
+    out[idx] = x[idx] * c + rot_sign * x[base + d_other] * s;
+}
+
+extern "C" void bifrost_rope(
+    const float* x, float* out,
+    const float* cos_table, const float* sin_table,
+    int BH, int T, int D, int start_pos, float sin_sign,
+    hipStream_t stream
+) {
+    int total = BH * T * D;
+    int threads = 256;
+    int blocks = (total + threads - 1) / threads;
+    hipLaunchKernelGGL(rope_kernel, dim3(blocks), dim3(threads), 0, stream,
+                       x, out, cos_table, sin_table, BH, T, D, start_pos, sin_sign);
+    BIFROST_CHECK(hipGetLastError());
+}
