@@ -14,7 +14,7 @@
 #include "bifrost_common.h"
 
 #define MAX_SEQ 2048
-#define WARP_SIZE 64    // AMD wavefront = 64 threads
+#define WARP_SIZE 32    // RDNA 4 (gfx1201) uses wavefront32
 
 // Online softmax reduction within a warp
 __device__ __forceinline__ float warp_reduce_max(float val) {

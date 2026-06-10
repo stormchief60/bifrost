@@ -1,0 +1,14 @@
+/home/abyssalpoato/bifrost/build/CMakeFiles/bifrost_kernels.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/bifrost_cuda.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/edit_cache.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/rebuild_cache.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/list_install_components.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/install.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/install/local.dir
+/home/abyssalpoato/bifrost/build/CMakeFiles/install/strip.dir
+/home/abyssalpoato/bifrost/build/_deps/pybind11-build/CMakeFiles/edit_cache.dir
+/home/abyssalpoato/bifrost/build/_deps/pybind11-build/CMakeFiles/rebuild_cache.dir
+/home/abyssalpoato/bifrost/build/_deps/pybind11-build/CMakeFiles/list_install_components.dir
+/home/abyssalpoato/bifrost/build/_deps/pybind11-build/CMakeFiles/install.dir
+/home/abyssalpoato/bifrost/build/_deps/pybind11-build/CMakeFiles/install/local.dir
+/home/abyssalpoato/bifrost/build/_deps/pybind11-build/CMakeFiles/install/strip.dir

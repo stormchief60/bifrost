@@ -1,8 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(bifrost LANGUAGES CXX)
 
-# ── Find ROCm / HIP ───────────────────────────────────────────────────────────
+# HIP must be listed as a language in project() for CMake to enable it
 list(APPEND CMAKE_PREFIX_PATH /opt/rocm)
+set(CMAKE_HIP_ARCHITECTURES gfx1201)
+
+project(bifrost LANGUAGES CXX HIP)
+
 find_package(hip REQUIRED)
 find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
 
@@ -25,18 +28,20 @@ set_source_files_properties(${KERNEL_SOURCES} PROPERTIES LANGUAGE HIP)
 add_library(bifrost_kernels STATIC ${KERNEL_SOURCES})
 target_include_directories(bifrost_kernels PUBLIC src/kernels)
 target_compile_options(bifrost_kernels PRIVATE
-    --offload-arch=gfx1201        # RX 9070 XT
-    -O3
-    -ffast-math
-    -mwavefrontsize64             # AMD wavefront = 64 threads
+    $<$<COMPILE_LANGUAGE:HIP>:--offload-arch=gfx1201>
+    $<$<COMPILE_LANGUAGE:HIP>:-O3>
+    $<$<COMPILE_LANGUAGE:HIP>:-ffast-math>
 )
 set_target_properties(bifrost_kernels PROPERTIES
     POSITION_INDEPENDENT_CODE ON
 )
 
 # ── Python extension ──────────────────────────────────────────────────────────
-pybind11_add_module(bifrost_cuda src/bindings/bindings.cpp)
+pybind11_add_module(bifrost_cuda NO_EXTRAS src/bindings/bindings.cpp)
 target_link_libraries(bifrost_cuda PRIVATE bifrost_kernels hip::host)
 target_include_directories(bifrost_cuda PRIVATE src/kernels)
+# Ensure PyInit symbol is visible despite HIP linker stripping
+target_compile_options(bifrost_cuda PRIVATE -fvisibility=default)
+target_link_options(bifrost_cuda PRIVATE -fvisibility=default)
 
 install(TARGETS bifrost_cuda DESTINATION ${Python3_SITEARCH})
